@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --c-brand: oklch(0.514 0.188 23);
+  --c-brand-light: oklch(0.58 0.15 23);
+  --c-brand-dark: oklch(0.42 0.16 23);
+  --course-ink: oklch(0.23 0.01 265);
+  --course-muted: oklch(0.49 0.015 260);
+  --course-line: oklch(0.904 0.007 255);
+  --course-soft: oklch(0.978 0.003 250);
+  --course-wash: oklch(0.952 0.024 23);
+}
+
+.VPNav, .VPSidebar, .VPFooter { display: none !important; }
+.VPApp { min-height: 100vh; }
+.VPDoc { padding: 0 !important; }
+.VPDoc .container { max-width: none !important; margin: 0 !important; }
+.VPDoc .content { padding: 0 !important; }
+.course-app { color: var(--course-ink); }
+.course-app h1,
+.course-app h2,
+.course-app h3,
+.course-app p { margin: 0; }
+.course-app button { font: inherit; }
+.course-app ::selection { background: var(--course-wash); color: var(--c-brand-dark); }
+.course-app button:focus-visible,
+.course-app a:focus-visible,
+.course-app input:focus-visible,
+.course-app select:focus-visible { outline: 3px solid oklch(.53 .15 250); outline-offset: 2px; }
+.course-app .el-button { font-weight: 500; }
+.course-app .el-tabs__item { font-size: 14px; }
+.course-app .el-tabs__nav-wrap::after { background-color: var(--course-line); }
+.course-app .el-tabs__item.is-active { color: var(--c-brand); }
+.course-app .el-tabs__active-bar { background-color: var(--c-brand); }
+.course-app code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+/* The learning workspace owns its shell geometry. VitePress' legacy layout styles must not
+   collapse the top bar or flex children used by the interactive labs. */
+.course-app > header { position: sticky; z-index: 40; width: 100%; }
+.course-app > aside { z-index: 30; }
+.course-app .lab-result-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: .75rem; }
+.course-app .lab-result-row > span { min-width: 0; overflow-wrap: anywhere; }
+.course-app .lab-result-row .el-select { width: 7rem; }

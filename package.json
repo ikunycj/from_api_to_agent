@@ -1,0 +1,24 @@
+{
+  "name": "from-api-to-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev web",
+    "build": "vitepress build web",
+    "preview": "vitepress preview web",
+    "typecheck": "vue-tsc --noEmit -p web/tsconfig.json"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.96.0",
+    "element-plus": "^2.13.2",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "^22.10.5",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.7.2",
+    "vue-tsc": "^2.2.0"
+  }
+}
