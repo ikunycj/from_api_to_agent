@@ -87,7 +87,7 @@ const stream = computed(() => {
           <el-checkbox v-model="requireSource">加入 system 引用要求</el-checkbox>
           <el-checkbox v-model="includeEvidence">保留第 11 章的目录原文</el-checkbox>
         </div>
-        <p class="whitespace-pre-line border-l-2 border-[var(--course-line)] pl-4">{{ directory }}</p>
+        <p class="whitespace-pre-line rounded-lg bg-[var(--course-paper)] px-4 py-3">{{ directory }}</p>
       </template>
 
       <template v-else-if="chapter === 5">
@@ -153,7 +153,7 @@ const stream = computed(() => {
       </div>
       <JsonViewer v-if="panel === '请求'" :value="request" label="POST /v1/chat/completions" note="客户端发送的请求体" />
       <JsonViewer v-else-if="chapter !== 7" :value="response" label="模拟响应" note="观察 choices[0].message 与 finish_reason" />
-      <div v-else class="overflow-hidden rounded-lg bg-[oklch(.235_.014_255)] text-white">
+      <div v-else class="overflow-hidden rounded-lg bg-[var(--course-code)] text-white">
         <h3 class="border-b border-white/10 bg-white/5 px-4 py-3 font-mono text-xs">text/event-stream</h3>
         <pre class="min-h-[250px] whitespace-pre-wrap break-all p-4 text-xs leading-5"><code>{{ stream || '等待事件…' }}</code></pre>
       </div>

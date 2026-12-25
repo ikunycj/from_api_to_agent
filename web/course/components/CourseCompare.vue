@@ -25,7 +25,7 @@ function detail(lesson: Lesson, key: 'topic' | 'task') {
       <label v-for="(side, index) in ['A', 'B']" :key="side" class="min-w-0 text-sm font-medium">
         章节 {{ side }}
         <select v-model="selected[index]"
-          class="mt-1 block w-full cursor-pointer rounded-lg border border-zinc-300 bg-[var(--course-bg)] px-3 py-2.5 transition-colors hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-400">
+          class="mt-2 block min-h-11 w-full cursor-pointer appearance-auto rounded-lg border border-[var(--course-line)] bg-[var(--course-paper)] px-3 py-2.5 transition-colors hover:border-[var(--course-sky)]">
           <option v-for="item in lessons" :key="item.num" :value="item.num" :disabled="item.num === selected[1 - index]">
             {{ item.num }} · {{ item.short }}
           </option>

@@ -99,7 +99,7 @@ async function send() {
       <template v-if="!local">
         <p>先看客户端发出的 model 和 messages，再到响应中找到 choices[0].message。换个问题，搜索词会怎样变化？</p>
         <el-segmented v-model="sample" :options="[{ label: '找课程', value: 0 }, { label: '找工具调用示例', value: 1 }]" aria-label="示例问题" />
-        <p class="border-l-2 border-[var(--course-line)] pl-4">{{ samples[sample].question }}</p>
+        <p class="rounded-lg bg-[var(--course-paper)] px-4 py-3">{{ samples[sample].question }}</p>
       </template>
       <template v-else>
         <label>服务基址 <el-input v-model="base" :disabled="loading" aria-label="服务基址" autocomplete="off" /></label>
@@ -126,7 +126,7 @@ async function send() {
       </div>
       <JsonViewer v-if="panel === '请求'" :value="request" label="POST /v1/chat/completions" note="客户端发送的 JSON 请求体" />
       <JsonViewer v-else-if="!local" :value="simulated" label="模拟响应 · HTTP 200" note="模型返回了搜索词，尚未执行搜索。" />
-      <div v-else-if="response" class="overflow-hidden rounded-lg bg-[oklch(.235_.014_255)] text-white">
+      <div v-else-if="response" class="overflow-hidden rounded-lg bg-[var(--course-code)] text-white">
         <h3 class="border-b border-white/10 bg-white/5 px-4 py-3 font-mono text-xs">HTTP {{ response.status }} · 响应原文</h3>
         <pre class="max-h-[430px] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-6 [overflow-wrap:anywhere]"><code>{{ response.raw || '（空响应体）' }}</code></pre>
       </div>

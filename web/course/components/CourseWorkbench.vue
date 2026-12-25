@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useData } from 'vitepress'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useData, withBase } from 'vitepress'
 import {
-  ArrowLeft, ArrowRight, BookOpen, CircleAlert, CircleCheck, ClipboardCheck, FileText, Moon, Sun,
-  FlaskConical, PanelLeft, Play, RotateCcw, SquareTerminal, Terminal, X, ListChecks,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CircleAlert, CircleCheck, ClipboardCheck, FileText, Moon, Sun,
+  FlaskConical, Menu, Play, RotateCcw, Terminal, X, ListChecks,
 } from '@lucide/vue'
 import ApiPlayground from './ApiPlayground.vue'
 import CourseCompare from './CourseCompare.vue'
@@ -23,6 +23,7 @@ const page = ref<Page>('home')
 const currentChapter = ref(11)
 const activeTab = ref<'learn' | 'lab' | 'quiz' | 'local'>('lab')
 const mobileNav = ref(false)
+const catalog = ref<HTMLElement>()
 const collapsed = ref<number[]>([])
 const labStep = ref(0)
 const denied = ref(false)
@@ -94,6 +95,7 @@ const loopStates = [
 ] as const
 
 function readHash() {
+  mobileNav.value = false
   const value = Number(window.location.hash.slice(1))
   if (Number.isInteger(value) && value >= 1 && value <= 32) {
     page.value = 'lesson'
@@ -116,13 +118,12 @@ function openChapter(chapter: number) {
   window.location.hash = String(chapter).padStart(2, '0')
   page.value = 'lesson'
   selectChapter(chapter)
-  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function navigate(route: Exclude<Page, 'lesson'>) {
   window.location.hash = route === 'home' ? '' : route
+  if (page.value === route) window.scrollTo(0, 0)
   page.value = route
   mobileNav.value = false
-  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function toggleTheme() { isDark.value = !isDark.value }
 function toggleGroup(start: number) { collapsed.value = collapsed.value.includes(start) ? collapsed.value.filter((item) => item !== start) : [...collapsed.value, start] }
@@ -146,6 +147,13 @@ function resetLab() {
   labStep.value = 0
   denied.value = false
 }
+watch([page, currentChapter], () => {
+  window.scrollTo(0, 0)
+  if (page.value === 'lesson') {
+    catalog.value?.querySelector('a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }
+}, { flush: 'post' })
+
 function previousChapter() { openChapter(currentChapter.value - 1) }
 function nextChapter() { openChapter(currentChapter.value + 1) }
 onMounted(() => {
@@ -156,62 +164,77 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
 </script>
 
 <template>
-  <div class="course-app min-h-screen bg-[var(--course-bg)] text-[var(--course-ink)]">
-    <header class="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--course-line)] bg-[var(--course-bg)]/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
-      <div class="flex min-w-0 items-center gap-2.5">
-        <button class="flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-[var(--course-soft)] md:hidden"
-          :aria-label="mobileNav ? '关闭课程目录' : '打开课程目录'" :aria-expanded="mobileNav" @click="mobileNav = !mobileNav">
-          <PanelLeft :size="19" />
-        </button>
-        <a href="#" class="flex min-w-0 items-center gap-2 font-bold tracking-tight hover:opacity-75 sm:text-lg" @click.prevent="navigate('home')">
-          <SquareTerminal :size="22" class="hidden shrink-0 sm:block" /><span class="truncate">From API to Agent</span>
+  <div class="course-app" :class="{ 'course-home': page === 'home' }" @keydown.esc="mobileNav = false">
+    <header class="sticky top-0 z-40 border-b border-[var(--course-line)] bg-[var(--course-bg)]">
+      <div class="mx-auto flex h-[calc(var(--course-header)-1px)] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"
+        :class="{ 'max-w-[78rem]': page === 'home' }">
+        <a href="#" class="min-w-0 rounded-md" @click.prevent="navigate('home')">
+          <img :src="withBase('/xiaoba/logo.svg')" width="568" height="96" alt="From API to Agent"
+            class="w-56 max-w-full lg:w-64" />
         </a>
+        <nav class="flex shrink-0 items-center gap-1 md:text-sm lg:gap-3 lg:text-base" aria-label="主导航">
+          <div class="hidden items-center lg:gap-3 md:flex">
+            <a v-for="item in pageLinks" :key="item.page" :href="'#' + item.page"
+              :aria-current="page === item.page ? 'page' : undefined" class="course-nav-link"
+              @click.prevent="navigate(item.page)">{{ item.label }}</a>
+            <span class="mx-1 h-5 border-l border-[var(--course-line)]" />
+            <a href="https://github.com/ikunycj/From-API-to-Agent" target="_blank" rel="noopener noreferrer" class="course-nav-link">
+              GitHub <ArrowUpRight :size="18" class="text-[var(--c-brand)]" aria-hidden="true" />
+            </a>
+            <a href="https://xiaoba.blog/" target="_blank" rel="noopener noreferrer" class="course-nav-link">
+              小八博客 <ArrowUpRight :size="18" class="text-[var(--c-brand)]" aria-hidden="true" />
+            </a>
+          </div>
+          <button class="flex size-11 items-center justify-center rounded-lg hover:bg-[var(--course-soft)]"
+            :aria-label="isDark ? '切换浅色模式' : '切换深色模式'" :aria-pressed="isDark" @click="toggleTheme">
+            <Sun v-if="isDark" :size="19" /><Moon v-else :size="19" />
+          </button>
+          <button class="flex size-11 items-center justify-center rounded-lg hover:bg-[var(--course-soft)] md:hidden"
+            :aria-label="mobileNav ? '关闭课程目录' : '打开课程目录'" :aria-expanded="mobileNav" @click="mobileNav = !mobileNav">
+            <X v-if="mobileNav" :size="22" /><Menu v-else :size="22" />
+          </button>
+        </nav>
       </div>
-      <nav class="flex h-full items-center gap-1 sm:gap-2" aria-label="主导航">
-        <a v-for="item in pageLinks"
-          :key="item.page" :href="'#' + item.page" :aria-current="page === item.page ? 'page' : undefined"
-          class="hidden rounded-md px-2.5 py-2 text-sm text-[var(--course-muted)] transition-colors hover:bg-[var(--course-soft)] hover:text-[var(--course-ink)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--course-ink)] sm:inline-flex"
-          @click.prevent="navigate(item.page)">{{ item.label }}</a>
-        <div class="hidden h-5 border-l border-[var(--course-line)] sm:block" />
-        <button class="flex size-9 shrink-0 items-center justify-center rounded-md text-[var(--course-muted)] transition-colors hover:bg-[var(--course-soft)] hover:text-[var(--course-ink)]"
-          :aria-label="isDark ? '切换浅色模式' : '切换深色模式'" :aria-pressed="isDark" @click="toggleTheme">
-          <Sun v-if="isDark" :size="17" /><Moon v-else :size="17" />
-        </button>
-        <span class="inline-flex items-center gap-1.5 px-1.5 text-xs text-[var(--course-muted)]" title="答对的随堂题">
-          <CircleCheck :size="15" /><span class="hidden md:inline">答对</span><b class="font-medium tabular-nums text-[var(--course-ink)]">{{ answered }}/32</b>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-1.5 text-xs text-[var(--course-muted)]" title="完成的课后自查">
-          <ClipboardCheck :size="15" /><span class="hidden md:inline">自查</span><b class="font-medium tabular-nums text-[var(--course-ink)]">{{ checked }}/32</b>
-        </span>
-      </nav>
     </header>
     <div v-if="mobileNav" class="fixed inset-0 z-30 bg-black/30 md:hidden" @click="mobileNav = false" />
     <div class="md:flex md:items-start">
-    <aside v-if="page !== 'home' || mobileNav"
-      :class="['fixed bottom-0 left-0 top-14 z-40 w-[min(18rem,calc(100vw-2rem))] overflow-y-auto border-r border-[var(--course-line)] bg-[var(--course-bg)] px-4 py-5 transition-transform md:sticky md:top-14 md:z-10 md:block md:h-[calc(100vh-3.5rem)] md:w-60 md:shrink-0', mobileNav ? 'translate-x-0' : '-translate-x-full md:translate-x-0']">
-      <div class="mb-4 flex items-center justify-between px-2">
-        <span class="text-sm font-semibold">课程目录</span>
-        <span class="flex items-center gap-2">
-          <span class="text-xs text-[var(--course-muted)]">32 章</span>
-          <button class="flex size-8 items-center justify-center rounded-md hover:bg-[var(--course-soft)] md:hidden" aria-label="收起课程目录" @click="mobileNav = false"><X :size="16" /></button>
-        </span>
+    <aside v-if="page !== 'home' || mobileNav" ref="catalog"
+      class="fixed bottom-0 left-0 top-[var(--course-header)] z-40 w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain scroll-pt-28 scroll-pb-10 border-r border-[var(--course-line)] bg-[var(--course-paper)] px-3 pb-5 md:sticky md:z-10 md:h-[calc(100dvh-var(--course-header))] md:w-60 md:shrink-0 lg:w-64"
+      :class="{ 'max-md:hidden': !mobileNav, 'md:hidden': page === 'home' }">
+      <div class="sticky top-0 z-10 bg-[var(--course-paper)] pt-5">
+        <div class="flex items-center justify-between px-2">
+          <span class="font-semibold">课程目录</span>
+          <span class="text-xs text-[var(--course-muted)]">{{ lessons.length }} 章</span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-b border-[var(--course-line)] px-2 pb-4 text-xs tabular-nums text-[var(--course-muted)]">
+          <span class="flex items-center gap-1" title="答对的随堂题">
+            <CircleCheck :size="15" />答对 <b class="text-[var(--course-ink)]">{{ answered }}/{{ lessons.length }}</b>
+          </span>
+          <span class="flex items-center gap-1" title="完成的课后自查">
+            <ClipboardCheck :size="15" />自查 <b class="text-[var(--course-ink)]">{{ checked }}/{{ lessons.length }}</b>
+          </span>
+        </div>
       </div>
-      <nav class="mb-4 grid gap-0.5 border-b border-[var(--course-line)] pb-3 md:hidden" aria-label="课程页面">
-        <a v-for="item in pageLinks" :key="item.page" :href="'#' + item.page"
-          :aria-current="page === item.page ? 'page' : undefined"
-          class="rounded-md px-2.5 py-2 text-sm text-[var(--course-muted)] hover:bg-[var(--course-soft)] aria-[current=page]:font-medium aria-[current=page]:text-[var(--course-ink)]"
-          @click.prevent="navigate(item.page)">{{ item.label }}</a>
+      <nav class="grid border-b border-[var(--course-line)] py-2 text-sm md:hidden" aria-label="课程页面">
+        <a v-for="item in pageLinks" :key="item.page" :href="'#' + item.page" class="course-nav-link"
+          :aria-current="page === item.page ? 'page' : undefined" @click.prevent="navigate(item.page)">{{ item.label }}</a>
+        <a href="https://github.com/ikunycj/From-API-to-Agent" target="_blank" rel="noopener noreferrer" class="course-nav-link">
+          GitHub <ArrowUpRight :size="16" aria-hidden="true" />
+        </a>
+        <a href="https://xiaoba.blog/" target="_blank" rel="noopener noreferrer" class="course-nav-link">
+          小八博客 <ArrowUpRight :size="16" aria-hidden="true" />
+        </a>
       </nav>
       <section v-for="section in lessonGroups" :key="section.start" class="mt-4">
-        <button class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--course-muted)] hover:bg-[var(--course-soft)]"
+        <button class="flex w-full items-center gap-2 rounded-md px-2 py-2 min-h-11 text-left text-xs font-semibold md:min-h-9 text-[var(--course-muted)] hover:bg-[var(--course-soft)]"
           :aria-expanded="!isCollapsed(section.start)" @click="toggleGroup(section.start)">
           <span class="size-2 rounded-full" :style="{ backgroundColor: section.color }" /><span class="min-w-0 flex-1 truncate">{{ section.title }}</span>
-          <span class="text-[10px]">{{ section.start.toString().padStart(2, '0') }}–{{ section.end.toString().padStart(2, '0') }}</span>
+          <span class="text-[10px]">{{ lessons[section.start - 1].num }}<template v-if="section.start !== section.end">–{{ lessons[section.end - 1].num }}</template></span>
         </button>
         <ul v-show="!isCollapsed(section.start)" class="mt-0.5 space-y-0.5">
           <li v-for="item in lessons.slice(section.start - 1, section.end)" :key="item.num">
             <a :href="'#' + item.num" :aria-current="page === 'lesson' && Number(item.num) === currentChapter ? 'page' : undefined"
-              class="group flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] text-[var(--course-muted)] transition-colors hover:bg-[var(--course-soft)] hover:text-[var(--course-ink)] aria-[current=page]:bg-zinc-100 aria-[current=page]:font-medium aria-[current=page]:text-[var(--course-ink)] dark:aria-[current=page]:bg-zinc-800"
+              class="flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm md:min-h-9 text-[var(--course-muted)] transition-colors hover:bg-[var(--course-soft)] hover:text-[var(--course-ink)] aria-[current=page]:bg-[var(--course-wash)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--c-brand)]"
               @click.prevent="openChapter(Number(item.num))">
               <span class="w-6 shrink-0 font-mono text-[11px] tabular-nums">{{ item.num }}</span>
               <span class="min-w-0 flex-1 truncate">{{ item.short }}</span>
@@ -223,7 +246,7 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
       </section>
     </aside>
 
-    <main id="timeline" class="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 md:flex-1 md:w-auto lg:px-8 lg:py-8">
+    <main class="mx-auto w-full min-w-0 md:flex-1" :class="{ 'max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8': page !== 'home' }">
       <CourseHome v-if="page === 'home'" />
       <CourseTimeline v-else-if="page === 'timeline'" />
       <CourseCompare v-else-if="page === 'compare'" />
@@ -231,7 +254,7 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
       <div v-else class="mx-auto max-w-5xl py-2">
         <div class="mb-5 flex items-center gap-2 text-xs text-[var(--course-muted)]">
           <button class="hover:text-[var(--course-ink)] hover:underline" @click="navigate('timeline')">学习路径</button>
-          <span aria-hidden="true">›</span><span>{{ group.title }}</span><span aria-hidden="true">›</span>
+          <span aria-hidden="true">›</span><span class="hidden sm:inline">{{ group.title }}</span><span aria-hidden="true" class="hidden sm:inline">›</span>
           <b class="text-[var(--course-ink)]">第 {{ lesson.num }} 章</b>
           <span v-if="optionalChapters.has(currentChapter)" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">选做</span>
           <div class="ml-auto flex shrink-0 gap-1">
@@ -254,9 +277,12 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
           <p class="mt-3 leading-8">{{ lesson.q }}</p>
           <h3 class="mt-7 text-sm font-semibold">动手观察</h3><p class="mt-2 leading-7 text-[var(--course-muted)]">{{ lesson.lab }}。</p>
           <h3 class="mt-7 text-sm font-semibold">判断依据</h3><p class="mt-2 leading-7 text-[var(--course-muted)]">{{ lesson.why }}</p>
-          <template v-if="currentChapter === 1 || currentChapter === 32">
-            <h3 class="mt-7 text-sm font-semibold">调研任务</h3><p class="mt-2 leading-7 text-[var(--course-muted)]">{{ assignment }}</p>
-          </template>
+          <section v-if="currentChapter === 1 || currentChapter === 32" class="mt-7 rounded-lg bg-[var(--course-paper)] p-5">
+            <h3 class="flex items-center gap-3 font-semibold">
+              <img :src="withBase('/xiaoba/branch.svg')" alt="" width="52" height="52" />调研任务
+            </h3>
+            <p class="mt-2 leading-7 text-[var(--course-muted)] [overflow-wrap:anywhere]">{{ assignment }}</p>
+          </section>
           <el-button type="primary" class="mt-6" @click="selectTab(isLab ? 'lab' : 'quiz')">{{ isLab ? '开始实验' : '试做随堂题' }} <ArrowRight :size="16" /></el-button>
         </section>
         <section v-else-if="activeTab === 'quiz'" class="max-w-3xl py-5">
@@ -281,7 +307,7 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
             <div v-if="localExample" class="mt-6 grid gap-2">
               <h3 class="text-sm font-semibold">在仓库根目录运行</h3>
               <p class="text-sm leading-6 text-[var(--course-muted)]">{{ localExample.note }}</p>
-              <pre class="overflow-auto whitespace-pre-wrap rounded-lg bg-zinc-950 p-4 text-xs leading-6 text-zinc-100 [overflow-wrap:anywhere]"><code>{{ localExample.command }}</code></pre>
+              <pre class="overflow-auto whitespace-pre-wrap rounded-lg bg-[var(--course-code)] p-4 text-xs leading-6 text-sky-50 [overflow-wrap:anywhere]"><code>{{ localExample.command }}</code></pre>
             </div>
             <div class="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--course-line)] pt-5">
               <h3 class="text-sm font-semibold">验收清单</h3><span class="text-xs tabular-nums text-[var(--course-muted)]">{{ completedChecklist }} / {{ lesson.pass.length }} 项已自查</span>
@@ -332,7 +358,14 @@ onUnmounted(() => window.removeEventListener('hashchange', readHash))
         </section>
         <section v-else-if="activeTab === 'lab' && currentChapter === 12" class="grid items-start gap-5 py-5 lg:grid-cols-2">
           <div>
-            <h2 class="text-lg font-semibold">把上一章的操作写成循环</h2><p class="mt-2 text-sm leading-7 text-[var(--course-muted)]">逐步查看模拟请求。哪一步需要你决定？哪一步模型才拿到原文？真实读取请到课后验收运行本机示例。</p>
+            <div class="flex items-center gap-3">
+              <img :src="withBase('/xiaoba/loop.svg')" alt="" width="64" height="64" />
+              <div>
+                <p class="text-sm font-medium text-[var(--c-brand)]">Agent Loop</p>
+                <h2 class="text-lg font-semibold">把上一章的操作写成循环</h2>
+              </div>
+            </div>
+            <p class="mt-3 text-sm leading-7 text-[var(--course-muted)]">逐步查看模拟请求。哪一步需要你决定？哪一步模型才拿到原文？真实读取请到课后验收运行本机示例。</p>
             <ol class="mt-4 divide-y divide-[var(--course-line)]">
               <li v-for="(state, index) in loopStates" :key="state[0]" :class="['flex items-center gap-3 py-3 text-sm', denied && index === 2 ? 'font-semibold text-rose-700 dark:text-rose-300' : labStep > index ? 'text-emerald-700 dark:text-emerald-400' : labStep === index ? 'font-semibold text-[var(--course-ink)]' : 'text-[var(--course-muted)]']">
                 <CircleCheck v-if="labStep > index && !denied" :size="16" /><X v-else-if="denied && index === 2" :size="16" /><ArrowRight v-else-if="labStep === index" :size="16" /><span v-else class="size-4 rounded-full border border-current" />
