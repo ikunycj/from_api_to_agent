@@ -2,7 +2,7 @@
 
    **从第一条 HTTP 请求开始，逐步写出一个 Agent。**
 
-[![Build course site](https://github.com/ikunycj/From-API-to-Agent/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/ikunycj/From-API-to-Agent/actions/workflows/build.yml)
+[![Build course site](https://github.com/ikunycj/From-API-to-Agent/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ikunycj/From-API-to-Agent/actions/workflows/build.yml)
 [![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=fff)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
 
