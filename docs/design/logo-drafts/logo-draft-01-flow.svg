@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 320" role="img" aria-labelledby="title desc">
+  <title id="title">From API to Agent · Flow</title>
+  <desc id="desc">A red API bracket flows through an arrow into an agent node.</desc>
+  <defs>
+    <linearGradient id="flow-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c51f35"/>
+      <stop offset="1" stop-color="#ef6b4f"/>
+    </linearGradient>
+    <filter id="flow-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#c51f35" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <g transform="translate(38 38)" filter="url(#flow-shadow)">
+    <rect width="244" height="244" rx="58" fill="#fff8f0"/>
+    <path d="M82 72H54v136h28M162 72h28v136h-28" fill="none" stroke="url(#flow-gradient)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 140h80" fill="none" stroke="#18181b" stroke-width="13" stroke-linecap="round"/>
+    <path d="m149 113 31 27-31 27" fill="none" stroke="#18181b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="181" cy="140" r="20" fill="#c51f35" stroke="#fff8f0" stroke-width="7"/>
+    <circle cx="181" cy="140" r="5" fill="#fff8f0"/>
+  </g>
+  <g transform="translate(346 88)">
+    <text x="0" y="76" fill="#18181b" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="70" font-weight="760" letter-spacing="-3">FROM API</text>
+    <text x="4" y="151" fill="#c51f35" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="70" font-weight="760" letter-spacing="-3">TO AGENT</text>
+    <path d="M8 184h112" stroke="#18181b" stroke-width="8" stroke-linecap="round"/>
+    <text x="140" y="190" fill="#71717a" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="3">LEARN BY BUILDING</text>
+  </g>
+</svg>
