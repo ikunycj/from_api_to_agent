@@ -1,4 +1,4 @@
-import { computed, reactive, readonly } from 'vue'
+import { computed, onMounted, reactive, readonly } from 'vue'
 import type { Lesson } from '../data/lessons'
 
 type LessonState = { answer?: number; checks: boolean[]; ids?: string[] }
@@ -24,7 +24,8 @@ function save() {
 }
 
 export function useProgress(lessons: Lesson[]) {
-  load()
+  // Load browser progress after mount so SSR markup matches the first client render.
+  onMounted(load)
   const ensure = (chapter: number) => (state[chapter] ||= { checks: [] })
   const answered = computed(() => lessons.filter((lesson) => state[Number(lesson.num)]?.answer === lesson.key).length)
   const checked = computed(() => lessons.filter((lesson) => {

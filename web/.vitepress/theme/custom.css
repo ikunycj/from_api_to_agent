@@ -1,43 +1,101 @@
-@import "tailwindcss";
+/* VitePress 的基础样式未分层，课程工作台使用自己的页面骨架。 */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
 
 :root {
-  --c-brand: oklch(0.514 0.188 23);
-  --c-brand-light: oklch(0.58 0.15 23);
-  --c-brand-dark: oklch(0.42 0.16 23);
-  --course-ink: oklch(0.23 0.01 265);
-  --course-muted: oklch(0.49 0.015 260);
-  --course-line: oklch(0.904 0.007 255);
-  --course-soft: oklch(0.978 0.003 250);
-  --course-wash: oklch(0.952 0.024 23);
+  color-scheme: light;
+  --course-bg: #fff;
+  --course-ink: #09090b;
+  --course-muted: #71717a;
+  --course-line: #e4e4e7;
+  --course-soft: #f4f4f5;
+  --course-wash: #f4f4f5;
+  --c-brand: #18181b;
+  --c-brand-light: #3f3f46;
+  --c-brand-dark: #09090b;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --course-bg: #09090b;
+  --course-ink: #fafafa;
+  --course-muted: #a1a1aa;
+  --course-line: #3f3f46;
+  --course-soft: #18181b;
+  --course-wash: #27272a;
+  --c-brand: #fafafa;
+  --c-brand-light: #e4e4e7;
+  --c-brand-dark: #fff;
 }
 
 .VPNav, .VPSidebar, .VPFooter { display: none !important; }
-.VPApp { min-height: 100vh; }
+.VPApp { min-height: 100vh; background: var(--course-bg); }
 .VPDoc { padding: 0 !important; }
 .VPDoc .container { max-width: none !important; margin: 0 !important; }
 .VPDoc .content { padding: 0 !important; }
-.course-app { color: var(--course-ink); }
-.course-app h1,
-.course-app h2,
-.course-app h3,
-.course-app p { margin: 0; }
-.course-app button { font: inherit; }
-.course-app ::selection { background: var(--course-wash); color: var(--c-brand-dark); }
+#VPContent { padding-top: 0; }
+.course-app {
+  min-height: 100vh;
+  background: var(--course-bg);
+  color: var(--course-ink);
+  --el-color-primary: var(--c-brand);
+  --el-color-primary-light-3: var(--c-brand-light);
+  --el-color-primary-light-9: var(--course-wash);
+  --el-color-primary-dark-2: var(--c-brand-dark);
+  --el-bg-color: var(--course-bg);
+  --el-bg-color-page: var(--course-bg);
+  --el-fill-color-blank: var(--course-bg);
+  --el-text-color-primary: var(--course-ink);
+  --el-text-color-regular: var(--course-ink);
+  --el-text-color-secondary: var(--course-muted);
+  --el-border-color: var(--course-line);
+  --el-border-color-light: var(--course-line);
+}
+.course-app ::selection { background: var(--course-wash); color: var(--course-ink); }
 .course-app button:focus-visible,
 .course-app a:focus-visible,
 .course-app input:focus-visible,
-.course-app select:focus-visible { outline: 3px solid oklch(.53 .15 250); outline-offset: 2px; }
-.course-app .el-button { font-weight: 500; }
-.course-app .el-tabs__item { font-size: 14px; }
-.course-app .el-tabs__nav-wrap::after { background-color: var(--course-line); }
-.course-app .el-tabs__item.is-active { color: var(--c-brand); }
-.course-app .el-tabs__active-bar { background-color: var(--c-brand); }
+.course-app textarea:focus-visible,
+.course-app select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
 .course-app code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-
-/* The learning workspace owns its shell geometry. VitePress' legacy layout styles must not
-   collapse the top bar or flex children used by the interactive labs. */
-.course-app > header { position: sticky; z-index: 40; width: 100%; }
-.course-app > aside { z-index: 30; }
-.course-app .lab-result-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: .75rem; }
+.course-app .lab-result-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+}
 .course-app .lab-result-row > span { min-width: 0; overflow-wrap: anywhere; }
-.course-app .lab-result-row .el-select { width: 7rem; }
+.course-app .lab-result-row select { min-width: 0; }
+.course-app .el-button { font-weight: 500; }
+.course-app .el-button > span { gap: .35rem; }
+.course-app .el-button + .el-button { margin-left: 0; }
+.course-app .el-alert { align-items: flex-start; }
+.course-app .el-alert__title { line-height: 1.6; }
+.course-app .course-tabs .el-tabs__item { height: 44px; font-size: 13px; }
+.course-app .course-tabs .el-tabs__nav-wrap::after { background: var(--course-line); }
+.course-app .course-tabs .el-tabs__item.is-active,
+.course-app .course-tabs .el-tabs__item:hover { color: var(--course-ink); }
+.course-app .course-tabs .el-tabs__active-bar { background: var(--course-ink); }
+
+@media (min-width: 640px) {
+  .course-app .lab-result-row { grid-template-columns: minmax(0, 1fr) 7rem; }
+}
+
+@media (max-width: 540px) {
+  .course-app .course-tabs .el-tabs__item { padding-inline: .55rem; }
+  .course-app .course-tabs .el-tabs__item > span { gap: .3rem; }
+  .course-app main > div > footer .el-button { padding-inline: .25rem; }
+}
+
+@media (max-width: 359px) {
+  .course-app .course-tabs .el-tabs__item svg { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

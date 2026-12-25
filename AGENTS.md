@@ -2,7 +2,7 @@
 
 ## 项目方向
 
-本项目面向想从原始 HTTP 请求理解 Agent 的学习者。先阅读 [README.md](README.md) 和 [docs/design.md](docs/design.md)，确认当前章节要解决的问题，以及上一章已经具备的能力。
+本项目面向想从原始 HTTP 请求理解 Agent 的学习者。先阅读 [README.md](README.md) 和 [docs/design/course-design.md](docs/design/course-design.md)，确认当前章节要解决的问题，以及上一章已经具备的能力。
 
 ## 编写课程与示例
 
@@ -15,6 +15,6 @@
 ## 修改与验证
 
 - 先检查相关文件和 Git 工作区。保留已有改动，只修改当前任务涉及的内容。
-- 课程入口或进度变化时更新 README。教学路线调整时同步修改 `docs/design.md`，区分规划与已实现的功能。
+- 课程入口或进度变化时更新 README。教学路线调整时同步修改 `docs/design/course-design.md`，区分规划与已实现的功能。
 - 文档变更检查相对链接、示例格式和章节衔接。代码变更优先验证本次修改涉及的行为。
 - 说明实际执行的检查及结果。分别标明本地验证、模拟结果和真实 API 调用，未进行的验证说明原因。
